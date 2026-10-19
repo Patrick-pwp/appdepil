@@ -1,0 +1,12 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Ops')}"></head>
+<body>
+<main class="container py-5" style="max-width: 560px">
+	<h1 class="h3">Não foi possível continuar</h1>
+	<p th:text="${mensagem != null ? mensagem : 'Ocorreu um erro inesperado.'}"></p>
+	<a class="btn btn-primary" href="javascript:history.back()">Voltar</a>
+	<a class="btn btn-outline-primary" th:href="@{/}">Início</a>
+</main>
+</body>
+</html>

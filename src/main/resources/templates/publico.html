@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head(${pub.name})}"></head>
+<body>
+<main class="container py-4" style="max-width: 720px">
+	<header class="mb-4">
+		<h1 class="h3 mb-1" th:text="${pub.name}"></h1>
+		<p class="text-muted mb-0" th:if="${pub.address}" th:text="${pub.address} + (${pub.city} != null ? ' · ' + ${pub.city} : '')"></p>
+	</header>
+	<div class="alert alert-danger" role="alert" th:if="${erro}" th:text="${erro}"></div>
+
+	<h2 class="h5">1. Escolha o procedimento</h2>
+	<p class="text-muted" th:if="${procedimentos.isEmpty()}">Nenhum procedimento disponível no momento.</p>
+	<div class="list-group mb-4">
+		<a class="list-group-item list-group-item-action d-flex justify-content-between"
+			th:classappend="${selecionado != null and selecionado.id == p.id} ? 'active'"
+			th:each="p : ${procedimentos}" th:href="@{/{s}(s=${pub.slug},procedimento=${p.id},data=${data})}">
+			<span th:text="${p.name} + ' · ' + ${p.durationMinutes} + ' min'"></span>
+			<strong th:text="${@fmt.money(p.priceCents)}"></strong>
+		</a>
+	</div>
+
+	<th:block th:if="${selecionado != null}">
+		<h2 class="h5">2. Escolha a data</h2>
+		<form class="d-flex gap-2 mb-3" th:action="@{/{s}(s=${pub.slug})}" method="get">
+			<input type="hidden" name="procedimento" th:value="${selecionado.id}">
+			<input class="form-control" type="date" name="data" th:value="${data}" aria-label="Data">
+			<button class="btn btn-outline-primary" type="submit">Ver horários</button>
+		</form>
+
+		<h2 class="h5">3. Escolha o horário e informe seus dados</h2>
+		<p class="text-muted" th:if="${horarios.isEmpty()}">Sem horários livres nesta data. Tente outro dia.</p>
+		<form th:if="${!horarios.isEmpty()}" th:action="@{/{s}/solicitar(s=${pub.slug})}" method="post">
+			<input type="hidden" name="procedimento" th:value="${selecionado.id}">
+			<input type="hidden" name="data" th:value="${data}">
+			<div class="d-flex flex-wrap gap-2 mb-3" role="radiogroup" aria-label="Horários livres">
+				<th:block th:each="h : ${horarios}">
+					<input class="btn-check" type="radio" name="hora" th:id="'h' + ${hStat.index}" th:value="${#temporals.format(h, 'HH:mm')}" required autocomplete="off">
+					<label class="btn btn-outline-primary slot" th:for="'h' + ${hStat.index}" th:text="${#temporals.format(h, 'HH:mm')}"></label>
+				</th:block>
+			</div>
+			<div class="mb-3"><label class="form-label" for="nome">Seu nome</label><input class="form-control" id="nome" name="nome" maxlength="120" required></div>
+			<div class="mb-3"><label class="form-label" for="telefone">Seu telefone (com DDD)</label><input class="form-control" id="telefone" name="telefone" type="tel" required></div>
+			<p class="small text-muted">Seus dados são usados apenas por <span th:text="${pub.name}"></span> para confirmar este agendamento.</p>
+			<button class="btn btn-primary" type="submit">Solicitar agendamento</button>
+		</form>
+	</th:block>
+</main>
+<th:block th:replace="~{fragments :: scripts}"></th:block>
+</body>
+</html>

@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Hoje')}"></head>
+<body>
+<nav th:replace="~{fragments :: nav('painel')}"></nav>
+<div th:replace="~{fragments :: msgs}"></div>
+<main class="container my-4">
+	<div class="d-flex justify-content-between align-items-center mb-3">
+		<h1 class="h4 mb-0">Hoje · <span th:text="${@fmt.day(hoje)}"></span></h1>
+		<a class="btn btn-primary" th:href="@{/agenda/novo}">Novo atendimento</a>
+	</div>
+	<div class="alert alert-info" th:if="${!pendentes.isEmpty()}">
+		<a th:href="@{/agenda/solicitacoes}"><strong th:text="${pendentes.size()}"></strong> solicitação(ões) aguardando confirmação</a>
+	</div>
+	<div class="alert alert-warning" th:if="${!porResolver.isEmpty()}">
+		<a th:href="@{/agenda/pendencias}"><strong th:text="${porResolver.size()}"></strong> atendimento(s) passado(s) por resolver</a>
+	</div>
+	<p class="text-muted" th:if="${atendimentos.isEmpty()}">Nenhum atendimento hoje.</p>
+	<div class="list-group">
+		<a class="list-group-item list-group-item-action d-flex justify-content-between align-items-center"
+			th:each="a : ${atendimentos}" th:href="@{/agenda/{id}(id=${a.id})}">
+			<span><strong th:text="${@fmt.time(a.startsAt, studio.zone())}"></strong> ·
+				<span th:text="${a.client.name}"></span> — <span th:text="${a.procedure.name}"></span></span>
+			<span th:replace="~{fragments :: status(${a.status})}"></span>
+		</a>
+	</div>
+	<p class="mt-4">Seu link público: <a th:href="@{/{s}(s=${studio.slug})}" th:text="'/' + ${studio.slug}"></a></p>
+</main>
+<th:block th:replace="~{fragments :: scripts}"></th:block>
+</body>
+</html>

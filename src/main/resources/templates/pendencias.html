@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Por resolver')}"></head>
+<body>
+<nav th:replace="~{fragments :: nav('agenda')}"></nav>
+<div th:replace="~{fragments :: msgs}"></div>
+<main class="container my-4">
+	<h1 class="h4 mb-1">Por resolver</h1>
+	<p class="text-muted">Atendimentos agendados que já passaram. Informe se foram realizados ou se a cliente faltou.</p>
+	<p class="text-muted" th:if="${porResolver.isEmpty()}">Nada pendente.</p>
+	<div class="list-group">
+		<div class="list-group-item d-flex flex-wrap justify-content-between align-items-center gap-2" th:each="a : ${porResolver}">
+			<span><strong th:text="${@fmt.dateTime(a.startsAt, studio.zone())}"></strong> · <span th:text="${a.client.name}"></span> — <span th:text="${a.procedure.name}"></span></span>
+			<span class="d-flex gap-2">
+				<form th:action="@{/agenda/{id}/status(id=${a.id})}" method="post">
+					<input type="hidden" name="novo" value="REALIZADO"><input type="hidden" name="voltar" value="/agenda/pendencias">
+					<button class="btn btn-sm btn-primary" type="submit">Realizado</button></form>
+				<form th:action="@{/agenda/{id}/status(id=${a.id})}" method="post">
+					<input type="hidden" name="novo" value="FALTOU"><input type="hidden" name="voltar" value="/agenda/pendencias">
+					<button class="btn btn-sm btn-outline-secondary" type="submit">Faltou</button></form>
+			</span>
+		</div>
+	</div>
+</main>
+<th:block th:replace="~{fragments :: scripts}"></th:block>
+</body>
+</html>

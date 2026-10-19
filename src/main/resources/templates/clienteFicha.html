@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Ficha da cliente')}"></head>
+<body>
+<nav th:replace="~{fragments :: nav('clientes')}"></nav>
+<div th:replace="~{fragments :: msgs}"></div>
+<main class="container my-4">
+	<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+		<h1 class="h4 mb-0" th:text="${c.name}"></h1>
+		<span class="d-flex gap-2">
+			<a class="btn btn-primary" th:href="@{/agenda/novo(clienteId=${c.id})}">Agendar</a>
+			<a class="btn btn-outline-primary" th:href="@{/clientes/{id}/editar(id=${c.id})}">Editar</a>
+		</span>
+	</div>
+	<div class="row g-3 mb-4">
+		<div class="col-md-4"><div class="card"><div class="card-body"><div class="small text-muted">Telefone</div><div th:text="${@fmt.phone(c.phoneE164)}"></div></div></div></div>
+		<div class="col-md-4"><div class="card"><div class="card-body"><div class="small text-muted">Total gasto (realizados)</div><div th:text="${@fmt.money(totalGasto)}"></div></div></div></div>
+		<div class="col-md-4"><div class="card"><div class="card-body"><div class="small text-muted">Último atendimento</div><div th:text="${ultimo != null ? @fmt.date(ultimo, studio.zone()) : '—'}"></div></div></div></div>
+	</div>
+	<p th:if="${c.notes}"><strong>Observações:</strong> <span th:text="${c.notes}"></span></p>
+	<h2 class="h5">Histórico</h2>
+	<p class="text-muted" th:if="${historico.isEmpty()}">Sem atendimentos.</p>
+	<div class="table-responsive" th:if="${!historico.isEmpty()}">
+		<table class="table align-middle"><tbody>
+			<tr th:each="a : ${historico}">
+				<td th:text="${@fmt.dateTime(a.startsAt, studio.zone())}"></td>
+				<td th:text="${a.procedure.name}"></td>
+				<td th:text="${@fmt.money(a.priceCents)}"></td>
+				<td><span th:replace="~{fragments :: status(${a.status})}"></span></td>
+				<td><a th:href="@{/agenda/{id}(id=${a.id})}">Abrir</a></td>
+			</tr>
+		</tbody></table>
+	</div>
+</main>
+<th:block th:replace="~{fragments :: scripts}"></th:block>
+</body>
+</html>

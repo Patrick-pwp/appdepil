@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Procedimentos')}"></head>
+<body>
+<nav th:replace="~{fragments :: nav('procedimentos')}"></nav>
+<div th:replace="~{fragments :: msgs}"></div>
+<main class="container my-4">
+	<div class="d-flex justify-content-between align-items-center mb-3">
+		<h1 class="h4 mb-0">Procedimentos</h1>
+		<a class="btn btn-primary" th:href="@{/procedimentos/novo}">Novo procedimento</a>
+	</div>
+	<p class="text-muted" th:if="${procedimentos.isEmpty()}">Nenhum procedimento cadastrado.</p>
+	<div class="table-responsive" th:if="${!procedimentos.isEmpty()}">
+		<table class="table align-middle">
+			<thead><tr><th>Nome</th><th>Duração</th><th>Valor</th><th>Custo</th><th>Lucro</th><th>Margem</th><th>Site</th><th></th></tr></thead>
+			<tbody><tr th:each="p : ${procedimentos}" th:classappend="${!p.active} ? 'text-muted'">
+				<td th:text="${p.name}"></td>
+				<td th:text="${p.durationMinutes} + ' min'"></td>
+				<td th:text="${@fmt.money(p.priceCents)}"></td>
+				<td th:text="${@fmt.money(p.costCents)}"></td>
+				<td th:text="${@fmt.money(p.profitCents)}"></td>
+				<td th:text="${p.marginPercent} + '%'"></td>
+				<td th:text="${p.publicVisible ? 'Visível' : 'Oculto'}"></td>
+				<td class="text-nowrap">
+					<a class="btn btn-sm btn-outline-primary" th:href="@{/procedimentos/{id}/editar(id=${p.id})}">Editar</a>
+					<form class="d-inline" th:action="@{/procedimentos/{id}/ativo(id=${p.id})}" method="post">
+						<input type="hidden" name="ativo" th:value="${!p.active}">
+						<button class="btn btn-sm btn-outline-secondary" type="submit" th:text="${p.active ? 'Inativar' : 'Ativar'}"></button>
+					</form>
+				</td>
+			</tr></tbody>
+		</table>
+	</div>
+</main>
+<th:block th:replace="~{fragments :: scripts}"></th:block>
+</body>
+</html>

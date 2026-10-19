@@ -1,0 +1,13 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Bem-vinda')}"></head>
+<body>
+<main class="container py-5" style="max-width: 720px">
+	<h1 class="display-6 fw-bold">AppDepil</h1>
+	<p class="lead">Agenda e gestão para depiladoras: página de agendamento online, clientes e procedimentos em um só lugar.</p>
+	<a class="btn btn-primary btn-lg me-2" th:href="@{/cadastrar}">Criar conta</a>
+	<a class="btn btn-outline-primary btn-lg" th:href="@{/entrar}">Entrar</a>
+</main>
+<th:block th:replace="~{fragments :: scripts}"></th:block>
+</body>
+</html>

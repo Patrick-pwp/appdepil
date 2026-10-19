@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:fragment="head(titulo)">
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<title th:text="${titulo} + ' · AppDepil'">AppDepil</title>
+	<link rel="stylesheet" th:href="@{/webjars/bootstrap/5.3.8/css/bootstrap.min.css}">
+	<link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body>
+<nav th:fragment="nav(ativo)" class="navbar navbar-expand-lg app-header">
+	<div class="container">
+		<a class="navbar-brand" th:href="@{/painel}">AppDepil</a>
+		<button class="navbar-toggler bg-light" type="button" data-bs-toggle="collapse" data-bs-target="#menu"
+			aria-controls="menu" aria-expanded="false" aria-label="Abrir menu"><span class="navbar-toggler-icon"></span></button>
+		<div class="collapse navbar-collapse" id="menu">
+			<ul class="navbar-nav me-auto">
+				<li class="nav-item"><a class="nav-link" th:classappend="${ativo == 'painel'} ? 'active'" th:href="@{/painel}">Hoje</a></li>
+				<li class="nav-item"><a class="nav-link" th:classappend="${ativo == 'agenda'} ? 'active'" th:href="@{/agenda}">Agenda</a></li>
+				<li class="nav-item"><a class="nav-link" th:classappend="${ativo == 'clientes'} ? 'active'" th:href="@{/clientes}">Clientes</a></li>
+				<li class="nav-item"><a class="nav-link" th:classappend="${ativo == 'procedimentos'} ? 'active'" th:href="@{/procedimentos}">Procedimentos</a></li>
+				<li class="nav-item"><a class="nav-link" th:classappend="${ativo == 'config'} ? 'active'" th:href="@{/config/horarios}">Horários</a></li>
+				<li class="nav-item"><a class="nav-link" th:classappend="${ativo == 'perfil'} ? 'active'" th:href="@{/config/perfil}">Perfil</a></li>
+			</ul>
+			<form th:action="@{/sair}" method="post" class="d-flex align-items-center gap-2">
+				<span class="text-white small" th:text="${studio != null ? studio.name : ''}"></span>
+				<button class="btn btn-sm btn-light" type="submit">Sair</button>
+			</form>
+		</div>
+	</div>
+</nav>
+<div th:fragment="msgs" class="container mt-3">
+	<div class="alert alert-success" role="alert" th:if="${mensagem}" th:text="${mensagem}"></div>
+	<div class="alert alert-danger" role="alert" th:if="${erro}" th:text="${erro}"></div>
+</div>
+<span th:fragment="status(s)" class="badge" th:classappend="'status-' + ${s}" th:text="${s.label}"></span>
+<th:block th:fragment="scripts">
+	<script th:src="@{/webjars/bootstrap/5.3.8/js/bootstrap.bundle.min.js}"></script>
+</th:block>
+</body>
+</html>

@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Atendimento')}"></head>
+<body>
+<nav th:replace="~{fragments :: nav('agenda')}"></nav>
+<div th:replace="~{fragments :: msgs}"></div>
+<main class="container my-4" style="max-width: 720px">
+	<h1 class="h4 mb-3">Atendimento <span th:replace="~{fragments :: status(${a.status})}"></span></h1>
+	<div class="card mb-3"><div class="card-body">
+		<dl class="row mb-0">
+			<dt class="col-sm-4">Cliente</dt><dd class="col-sm-8"><a th:href="@{/clientes/{id}(id=${a.client.id})}" th:text="${a.client.name}"></a> · <span th:text="${@fmt.phone(a.client.phoneE164)}"></span></dd>
+			<dt class="col-sm-4">Procedimento</dt><dd class="col-sm-8" th:text="${a.procedure.name}"></dd>
+			<dt class="col-sm-4">Quando</dt><dd class="col-sm-8" th:text="${@fmt.dateTime(a.startsAt, studio.zone())} + ' até ' + ${@fmt.time(a.endsAt, studio.zone())} + ' (' + ${a.durationMinutes} + ' min)'"></dd>
+			<dt class="col-sm-4">Valor</dt><dd class="col-sm-8" th:text="${@fmt.money(a.priceCents)}"></dd>
+			<dt class="col-sm-4">Custo / lucro</dt><dd class="col-sm-8" th:text="${@fmt.money(a.costCents)} + ' / ' + ${@fmt.money(a.profitCents)}"></dd>
+			<dt class="col-sm-4">Origem</dt><dd class="col-sm-8" th:text="${a.source}"></dd>
+			<dt class="col-sm-4">Pago</dt><dd class="col-sm-8" th:text="${a.paid ? 'Sim' : 'Não'}"></dd>
+			<dt class="col-sm-4" th:if="${a.notes}">Observações</dt><dd class="col-sm-8" th:if="${a.notes}" th:text="${a.notes}"></dd>
+			<dt class="col-sm-4" th:if="${a.canceledReason}">Motivo</dt><dd class="col-sm-8" th:if="${a.canceledReason}" th:text="${a.canceledReason}"></dd>
+		</dl>
+	</div></div>
+	<div class="d-flex flex-wrap gap-2">
+		<form th:each="n : ${a.status.allowedNext()}" th:action="@{/agenda/{id}/status(id=${a.id})}" method="post">
+			<input type="hidden" name="novo" th:value="${n}">
+			<button class="btn" th:classappend="${n.name() == 'CANCELADO'} ? 'btn-outline-danger' : 'btn-primary'" type="submit"
+				th:text="${n.name() == 'AGENDADO'} ? 'Confirmar' : ${n.label}"></button>
+		</form>
+		<form th:action="@{/agenda/{id}/pago(id=${a.id})}" method="post">
+			<input type="hidden" name="pago" th:value="${!a.paid}">
+			<button class="btn btn-outline-secondary" type="submit" th:text="${a.paid ? 'Marcar como não pago' : 'Marcar como pago'}"></button>
+		</form>
+		<a class="btn btn-link" th:href="@{/agenda}">Voltar à agenda</a>
+	</div>
+</main>
+<th:block th:replace="~{fragments :: scripts}"></th:block>
+</body>
+</html>

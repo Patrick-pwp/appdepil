@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Novo atendimento')}"></head>
+<body>
+<nav th:replace="~{fragments :: nav('agenda')}"></nav>
+<div th:replace="~{fragments :: msgs}"></div>
+<main class="container my-4" style="max-width: 640px">
+	<h1 class="h4 mb-3">Novo atendimento</h1>
+	<p th:if="${clientes.isEmpty()}" class="alert alert-warning">Cadastre uma <a th:href="@{/clientes/novo}">cliente</a> primeiro.</p>
+	<p th:if="${procedimentos.isEmpty()}" class="alert alert-warning">Cadastre um <a th:href="@{/procedimentos/novo}">procedimento</a> primeiro.</p>
+	<form th:action="@{/agenda/novo}" th:object="${form}" method="post" novalidate>
+		<div class="mb-3"><label class="form-label" for="clientId">Cliente</label>
+			<select class="form-select" th:classappend="${#fields.hasErrors('clientId')} ? 'is-invalid'" id="clientId" th:field="*{clientId}">
+				<option value="">Selecione…</option>
+				<option th:each="c : ${clientes}" th:value="${c.id}" th:text="${c.name} + ' · ' + ${@fmt.phone(c.phoneE164)}"></option>
+			</select><div class="invalid-feedback" th:errors="*{clientId}"></div></div>
+		<div class="mb-3"><label class="form-label" for="procedureId">Procedimento</label>
+			<select class="form-select" th:classappend="${#fields.hasErrors('procedureId')} ? 'is-invalid'" id="procedureId" th:field="*{procedureId}">
+				<option value="">Selecione…</option>
+				<option th:each="p : ${procedimentos}" th:value="${p.id}" th:text="${p.name} + ' · ' + ${p.durationMinutes} + ' min · ' + ${@fmt.money(p.priceCents)}"></option>
+			</select><div class="invalid-feedback" th:errors="*{procedureId}"></div></div>
+		<div class="row">
+			<div class="col-7 mb-3"><label class="form-label" for="date">Data</label>
+				<input class="form-control" th:classappend="${#fields.hasErrors('date')} ? 'is-invalid'" id="date" type="date" th:field="*{date}">
+				<div class="invalid-feedback" th:errors="*{date}"></div></div>
+			<div class="col-5 mb-3"><label class="form-label" for="time">Hora</label>
+				<input class="form-control" th:classappend="${#fields.hasErrors('time')} ? 'is-invalid'" id="time" type="time" step="900" th:field="*{time}">
+				<div class="invalid-feedback" th:errors="*{time}"></div></div>
+		</div>
+		<div class="mb-3"><label class="form-label" for="notes">Observações</label>
+			<textarea class="form-control" id="notes" rows="2" th:field="*{notes}"></textarea></div>
+		<button class="btn btn-primary" type="submit">Agendar</button>
+		<a class="btn btn-link" th:href="@{/agenda}">Cancelar</a>
+	</form>
+</main>
+<th:block th:replace="~{fragments :: scripts}"></th:block>
+</body>
+</html>

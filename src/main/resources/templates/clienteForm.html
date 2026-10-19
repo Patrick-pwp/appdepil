@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Cliente')}"></head>
+<body>
+<nav th:replace="~{fragments :: nav('clientes')}"></nav>
+<div th:replace="~{fragments :: msgs}"></div>
+<main class="container my-4" style="max-width: 640px">
+	<h1 class="h4 mb-3" th:text="${form.id == null ? 'Nova cliente' : 'Editar cliente'}"></h1>
+	<form th:action="@{/clientes/salvar}" th:object="${form}" method="post" novalidate>
+		<input type="hidden" th:field="*{id}">
+		<div class="mb-3"><label class="form-label" for="name">Nome</label>
+			<input class="form-control" th:classappend="${#fields.hasErrors('name')} ? 'is-invalid'" id="name" th:field="*{name}">
+			<div class="invalid-feedback" th:errors="*{name}"></div></div>
+		<div class="mb-3"><label class="form-label" for="phone">Telefone (com DDD)</label>
+			<input class="form-control" th:classappend="${#fields.hasErrors('phone')} ? 'is-invalid'" id="phone" th:field="*{phone}">
+			<div class="invalid-feedback" th:errors="*{phone}"></div></div>
+		<div class="mb-3"><label class="form-label" for="email">E-mail</label>
+			<input class="form-control" th:classappend="${#fields.hasErrors('email')} ? 'is-invalid'" id="email" type="email" th:field="*{email}">
+			<div class="invalid-feedback" th:errors="*{email}"></div></div>
+		<div class="mb-3"><label class="form-label" for="birthdate">Nascimento</label>
+			<input class="form-control" th:classappend="${#fields.hasErrors('birthdate')} ? 'is-invalid'" id="birthdate" type="date" th:field="*{birthdate}">
+			<div class="invalid-feedback" th:errors="*{birthdate}"></div></div>
+		<div class="mb-3"><label class="form-label" for="notes">Observações</label>
+			<textarea class="form-control" id="notes" rows="3" th:field="*{notes}"></textarea></div>
+		<div class="form-check mb-3"><input class="form-check-input" type="checkbox" id="active" th:field="*{active}">
+			<label class="form-check-label" for="active">Cliente ativa</label></div>
+		<button class="btn btn-primary" type="submit">Salvar</button>
+		<a class="btn btn-link" th:href="@{/clientes}">Cancelar</a>
+	</form>
+</main>
+<th:block th:replace="~{fragments :: scripts}"></th:block>
+</body>
+</html>

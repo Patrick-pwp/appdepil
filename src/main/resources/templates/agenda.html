@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Agenda')}"></head>
+<body>
+<nav th:replace="~{fragments :: nav('agenda')}"></nav>
+<div th:replace="~{fragments :: msgs}"></div>
+<main class="container my-4">
+	<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+		<h1 class="h4 mb-0">Agenda ·
+			<span th:if="${visao == 'dia'}" th:text="${@fmt.day(data)}"></span>
+			<span th:if="${visao == 'semana'}" th:text="${#temporals.format(de, 'dd/MM')} + ' a ' + ${#temporals.format(ate, 'dd/MM')}"></span></h1>
+		<div class="d-flex gap-2">
+			<div class="btn-group">
+				<a class="btn btn-outline-primary" th:href="@{/agenda(data=${anterior},visao=${visao})}">‹</a>
+				<a class="btn btn-outline-primary" th:href="@{/agenda(visao=${visao})}">Hoje</a>
+				<a class="btn btn-outline-primary" th:href="@{/agenda(data=${proximo},visao=${visao})}">›</a>
+			</div>
+			<div class="btn-group">
+				<a class="btn" th:classappend="${visao == 'dia'} ? 'btn-primary' : 'btn-outline-primary'" th:href="@{/agenda(data=${data},visao='dia')}">Dia</a>
+				<a class="btn" th:classappend="${visao == 'semana'} ? 'btn-primary' : 'btn-outline-primary'" th:href="@{/agenda(data=${data},visao='semana')}">Semana</a>
+			</div>
+			<a class="btn btn-primary" th:href="@{/agenda/novo(data=${data})}">Novo</a>
+		</div>
+	</div>
+	<p class="text-muted" th:if="${lista.isEmpty()}">Nenhum atendimento no período.</p>
+	<div class="table-responsive" th:if="${!lista.isEmpty()}">
+		<table class="table align-middle">
+			<thead><tr><th>Quando</th><th>Cliente</th><th>Procedimento</th><th>Status</th><th></th></tr></thead>
+			<tbody>
+				<tr th:each="a : ${lista}">
+					<td th:text="${@fmt.dateTime(a.startsAt, studio.zone())} + '–' + ${@fmt.time(a.endsAt, studio.zone())}"></td>
+					<td th:text="${a.client.name}"></td>
+					<td th:text="${a.procedure.name}"></td>
+					<td><span th:replace="~{fragments :: status(${a.status})}"></span></td>
+					<td><a class="btn btn-sm btn-outline-primary" th:href="@{/agenda/{id}(id=${a.id})}">Abrir</a></td>
+				</tr>
+			</tbody>
+		</table>
+	</div>
+</main>
+<th:block th:replace="~{fragments :: scripts}"></th:block>
+</body>
+</html>

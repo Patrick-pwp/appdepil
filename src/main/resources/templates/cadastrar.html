@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Criar conta')}"></head>
+<body>
+<main class="container py-5" style="max-width: 520px">
+	<h1 class="h3 mb-4">Criar conta</h1>
+	<div class="alert alert-danger" th:if="${erro}" th:text="${erro}"></div>
+	<form th:action="@{/cadastrar}" th:object="${form}" method="post" novalidate>
+		<div class="mb-3"><label class="form-label" for="name">Seu nome</label>
+			<input class="form-control" th:classappend="${#fields.hasErrors('name')} ? 'is-invalid'" id="name" th:field="*{name}">
+			<div class="invalid-feedback" th:errors="*{name}"></div></div>
+		<div class="mb-3"><label class="form-label" for="email">E-mail</label>
+			<input class="form-control" th:classappend="${#fields.hasErrors('email')} ? 'is-invalid'" id="email" type="email" th:field="*{email}">
+			<div class="invalid-feedback" th:errors="*{email}"></div></div>
+		<div class="mb-3"><label class="form-label" for="phone">Telefone (com DDD)</label>
+			<input class="form-control" th:classappend="${#fields.hasErrors('phone')} ? 'is-invalid'" id="phone" th:field="*{phone}">
+			<div class="invalid-feedback" th:errors="*{phone}"></div></div>
+		<div class="mb-3"><label class="form-label" for="password">Senha (mínimo 8 caracteres)</label>
+			<input class="form-control" th:classappend="${#fields.hasErrors('password')} ? 'is-invalid'" id="password" type="password" th:field="*{password}">
+			<div class="invalid-feedback" th:errors="*{password}"></div></div>
+		<div class="mb-3"><label class="form-label" for="studioName">Nome do seu espaço</label>
+			<input class="form-control" th:classappend="${#fields.hasErrors('studioName')} ? 'is-invalid'" id="studioName" th:field="*{studioName}">
+			<div class="invalid-feedback" th:errors="*{studioName}"></div></div>
+		<div class="mb-3"><label class="form-label" for="slug">Endereço público (opcional)</label>
+			<div class="input-group"><span class="input-group-text">/</span>
+			<input class="form-control" id="slug" th:field="*{slug}" placeholder="gerado a partir do nome do espaço"></div></div>
+		<button class="btn btn-primary w-100" type="submit">Criar conta</button>
+	</form>
+	<p class="mt-3 text-center">Já tem conta? <a th:href="@{/entrar}">Entrar</a></p>
+</main>
+<th:block th:replace="~{fragments :: scripts}"></th:block>
+</body>
+</html>

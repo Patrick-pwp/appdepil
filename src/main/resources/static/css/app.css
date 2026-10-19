@@ -1,0 +1,26 @@
+:root {
+	--app-ink: #16232b;
+	--app-muted: #61737b;
+	--app-primary: #8e4257;
+	--app-primary-dark: #6f3243;
+	--app-bg: #fcfcfb;
+	--app-border: #d8dede;
+}
+body { min-height: 100vh; background: var(--app-bg); color: var(--app-ink); }
+.app-header { background: var(--app-primary); }
+.navbar-brand, .app-header .nav-link { color: #fff !important; }
+.app-header .nav-link:hover, .app-header .nav-link.active { text-decoration: underline; }
+.btn-primary { --bs-btn-bg: var(--app-primary); --bs-btn-border-color: var(--app-primary);
+	--bs-btn-hover-bg: var(--app-primary-dark); --bs-btn-hover-border-color: var(--app-primary-dark);
+	--bs-btn-active-bg: var(--app-primary-dark); --bs-btn-active-border-color: var(--app-primary-dark); }
+.btn-outline-primary { --bs-btn-color: var(--app-primary); --bs-btn-border-color: var(--app-primary);
+	--bs-btn-hover-bg: var(--app-primary); --bs-btn-hover-border-color: var(--app-primary); }
+a { color: var(--app-primary); }
+.card { border-color: var(--app-border); }
+.status-PENDENTE { background: #f7efe2; color: #a0691a; }
+.status-AGENDADO { background: #f6ebee; color: #8e4257; }
+.status-REALIZADO { background: #e6f1ec; color: #2e7a5c; }
+.status-FALTOU { background: #e7ebeb; color: #3a4b54; }
+.status-CANCELADO { background: #f8eae8; color: #ae443b; }
+.slot { min-width: 5rem; }
+.list-group-item.active { background: var(--app-primary); border-color: var(--app-primary); }

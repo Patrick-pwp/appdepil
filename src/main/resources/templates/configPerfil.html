@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Perfil')}"></head>
+<body>
+<nav th:replace="~{fragments :: nav('perfil')}"></nav>
+<div th:replace="~{fragments :: msgs}"></div>
+<main class="container my-4" style="max-width: 640px">
+	<h1 class="h4 mb-3">Perfil do espaço</h1>
+	<form th:action="@{/config/perfil}" th:object="${form}" method="post" novalidate>
+		<div class="mb-3"><label class="form-label" for="name">Nome do espaço</label>
+			<input class="form-control" th:classappend="${#fields.hasErrors('name')} ? 'is-invalid'" id="name" th:field="*{name}">
+			<div class="invalid-feedback" th:errors="*{name}"></div></div>
+		<div class="mb-3"><label class="form-label" for="slug">Endereço público</label>
+			<div class="input-group"><span class="input-group-text">/</span>
+			<input class="form-control" th:classappend="${#fields.hasErrors('slug')} ? 'is-invalid'" id="slug" th:field="*{slug}">
+			<div class="invalid-feedback" th:errors="*{slug}"></div></div></div>
+		<div class="mb-3"><label class="form-label" for="address">Endereço</label>
+			<input class="form-control" id="address" th:field="*{address}"></div>
+		<div class="row">
+			<div class="col-md-3 mb-3"><label class="form-label" for="cep">CEP</label><input class="form-control" id="cep" th:field="*{cep}"></div>
+			<div class="col-md-6 mb-3"><label class="form-label" for="city">Cidade</label><input class="form-control" id="city" th:field="*{city}"></div>
+			<div class="col-md-3 mb-3"><label class="form-label" for="state">UF</label><input class="form-control" id="state" maxlength="2" th:field="*{state}"></div>
+		</div>
+		<div class="mb-3"><label class="form-label" for="minAdvanceHours">Antecedência mínima para agendar (horas)</label>
+			<input class="form-control" th:classappend="${#fields.hasErrors('minAdvanceHours')} ? 'is-invalid'" id="minAdvanceHours" type="number" min="0" max="72" th:field="*{minAdvanceHours}">
+			<div class="invalid-feedback" th:errors="*{minAdvanceHours}"></div></div>
+		<button class="btn btn-primary" type="submit">Salvar</button>
+	</form>
+</main>
+<th:block th:replace="~{fragments :: scripts}"></th:block>
+</body>
+</html>

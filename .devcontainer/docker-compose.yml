@@ -1,0 +1,24 @@
+services:
+  app:
+    image: mcr.microsoft.com/devcontainers/java:1-17-bookworm
+    command: sleep infinity
+    volumes:
+      - ..:/workspaces/appdepil:cached
+    environment:
+      DB_URL: jdbc:mysql://db:3306/appdepil?serverTimezone=UTC
+      DB_USER: appdepil
+      DB_PASSWORD: appdepil
+    depends_on:
+      - db
+  db:
+    image: mysql:8
+    restart: unless-stopped
+    environment:
+      MYSQL_DATABASE: appdepil
+      MYSQL_USER: appdepil
+      MYSQL_PASSWORD: appdepil
+      MYSQL_ROOT_PASSWORD: root
+    volumes:
+      - dbdata:/var/lib/mysql
+volumes:
+  dbdata:
