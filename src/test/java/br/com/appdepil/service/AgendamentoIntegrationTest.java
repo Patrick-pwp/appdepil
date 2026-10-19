@@ -12,6 +12,7 @@ import br.com.appdepil.model.AppointmentStatus;
 import br.com.appdepil.model.Client;
 import br.com.appdepil.model.Procedure;
 import br.com.appdepil.model.Studio;
+import br.com.appdepil.support.RecordingEmailSender;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -25,10 +26,12 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.context.annotation.Import;
 import org.springframework.test.context.ActiveProfiles;
 
 @SpringBootTest
 @ActiveProfiles("test")
+@Import(RecordingEmailSender.Config.class)
 class AgendamentoIntegrationTest {
 
 	@Autowired StudioService studios;
@@ -37,6 +40,9 @@ class AgendamentoIntegrationTest {
 	@Autowired AppointmentService appointments;
 	@Autowired AvailabilityService availability;
 	@Autowired PublicBookingService booking;
+	@Autowired VerificationService verification;
+	@Autowired RecordingEmailSender mail;
+	@Autowired br.com.appdepil.repository.StudioRepository studioRepository;
 
 	private static int seq = 0;
 
@@ -66,7 +72,9 @@ class AgendamentoIntegrationTest {
 		f.setPassword("senha12345");
 		f.setStudioName("Espaco " + n);
 		f.setSlug("espaco-" + n);
-		return studios.register(f);
+		Studio s = studios.register(f);
+		verification.verify(mail.lastVerificationToken(f.getEmail())); // RF-04: página pública só após verificar
+		return studioRepository.findById(s.getId()).orElseThrow();
 	}
 
 	private Client newClient(Studio s, String name, String phone) {
@@ -237,6 +245,57 @@ class AgendamentoIntegrationTest {
 		studios.addBlock(studio.getId(), block);
 		assertThat(availability.slotsFor(studio, waxing, monday)).doesNotContain(LocalTime.of(9, 0), LocalTime.of(10, 0));
 		assertThatThrownBy(() -> book(LocalTime.of(10, 0))).isInstanceOf(BusinessException.class).hasMessageContaining("bloqueado");
+	}
+
+	@Test
+	void isolamentoDeHorariosEBloqueios() {
+		Studio other = newStudio();
+		var block = new br.com.appdepil.form.BlockForm();
+		block.setStartsAt(monday.atTime(9, 0));
+		block.setEndsAt(monday.atTime(10, 0));
+		Long blockId = studios.addBlock(studio.getId(), block).getId();
+
+		// outra conta não remove nem enxerga o bloqueio
+		assertThatThrownBy(() -> studios.removeBlock(other.getId(), blockId)).isInstanceOf(BusinessException.class);
+		assertThat(studios.upcomingBlocks(other.getId())).isEmpty();
+		assertThat(studios.upcomingBlocks(studio.getId())).hasSize(1);
+
+		// alterar os horários de uma conta não mexe nos da outra
+		var otherHours = studios.hoursForm(other.getId());
+		otherHours.getDays().forEach(d -> d.setClosed(true));
+		studios.saveHours(other.getId(), otherHours);
+		assertThat(studios.hoursForm(studio.getId()).getDays()).filteredOn(d -> !d.isClosed()).hasSize(5);
+		assertThat(availability.slotsFor(other, waxing, monday)).isEmpty();
+	}
+
+	@Test
+	void paginaPublicaExigeEmailVerificado() {
+		RegistrationForm f = new RegistrationForm();
+		f.setName("Nova");
+		f.setEmail("nova" + System.nanoTime() + "@teste.com");
+		f.setPhone("11 98888-7777");
+		f.setPassword("senha12345");
+		f.setStudioName("Studio Nova " + System.nanoTime());
+		Studio created = studios.register(f);
+
+		assertThat(created.getStatus()).isEqualTo(br.com.appdepil.model.StudioStatus.AGUARDANDO_VERIFICACAO);
+		assertThatThrownBy(() -> studios.getBySlug(created.getSlug())).isInstanceOf(NotFoundException.class);
+		assertThatThrownBy(() -> booking.request(created, waxing.getId(), monday, LocalTime.of(10, 0), "Ana",
+				"11 97777-6666", "10.9.9.9")).isInstanceOf(NotFoundException.class);
+
+		verification.verify(mail.lastVerificationToken(f.getEmail()));
+		assertThat(studios.getBySlug(created.getSlug()).getStatus()).isEqualTo(br.com.appdepil.model.StudioStatus.ATIVO);
+	}
+
+	@Test
+	void tokenDeVerificacaoNaoPodeSerReutilizadoNemInventado() {
+		String email = studio.getUser().getEmail();
+		String used = mail.lastVerificationToken(email); // já consumido no newStudio()
+		assertThatThrownBy(() -> verification.verify(used)).isInstanceOf(BusinessException.class).hasMessageContaining("inválido");
+		assertThatThrownBy(() -> verification.verify("token-que-nao-existe")).isInstanceOf(BusinessException.class);
+		assertThatThrownBy(() -> verification.verify(null)).isInstanceOf(BusinessException.class);
+		assertThatThrownBy(() -> verification.resend(studio.getUser().getId())).isInstanceOf(BusinessException.class)
+				.hasMessageContaining("já foi confirmado");
 	}
 
 	/** A-04: requisições simultâneas para o mesmo horário — só uma pode vencer. */

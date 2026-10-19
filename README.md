@@ -50,6 +50,17 @@ mvn test
 
 Abra <http://localhost:8080>. No GitHub Codespaces / VS Code, o `.devcontainer` sobe Java 17 + MySQL 8 já configurados.
 
+## Configuração por variáveis de ambiente
+
+| Variável | Padrão | Uso |
+|---|---|---|
+| `DB_URL`, `DB_USER`, `DB_PASSWORD` | MySQL local | banco |
+| `APP_BASE_URL` | `http://localhost:8080` | base dos links enviados por e-mail |
+| `MAIL_MODE` | `log` | `log` escreve o e-mail no console (o link de verificação aparece lá); `smtp` envia de verdade (`SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD`, `MAIL_FROM`) |
+| `FORWARD_HEADERS_STRATEGY` | `none` | use `framework` atrás de Nginx/Cloudflare para o rate limit enxergar o IP real; com `none` o app ignora `X-Forwarded-For` |
+
+A conta só ganha a página pública `/{slug}` depois de confirmar o e-mail (RF-04).
+
 ## Estrutura
 
 ```
@@ -69,5 +80,5 @@ src/main/resources/templates/      Thymeleaf
 - Não há limite de tentativas de login (RF-02); o limite do formulário público é em memória, por instância.
 - A garantia anti-duplicidade de horário vem da trava transacional; MySQL não tem restrição de intervalo, então não há índice único equivalente.
 - A agenda é uma lista por dia/semana, sem o calendário visual (FullCalendar) previsto no levantamento.
-- Os testes rodam em H2; o esquema MySQL (Flyway V1) ainda não foi exercitado contra um MySQL real.
+- A suíte roda em H2 por padrão. As migrations e os 35 testes também passaram em **MariaDB 10.11** (stand-in; não havia MySQL 8 nem Docker no ambiente), com `-Dspring.jpa.database-platform=org.hibernate.dialect.MariaDBDialect`, porque o MariaDB não aceita o `FOR UPDATE OF` que o dialeto MySQL 8 gera. Falta validar em MySQL 8 de verdade.
 - O `mvnw` foi copiado do modelo, mas o download do Maven falhou neste ambiente; use o `mvn` instalado.

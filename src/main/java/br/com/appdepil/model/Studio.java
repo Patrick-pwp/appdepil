@@ -2,6 +2,8 @@ package br.com.appdepil.model;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
 import jakarta.persistence.FetchType;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
@@ -35,6 +37,11 @@ public class Studio {
 	private String city;
 	private String state;
 
+	private String logo;
+
+	@Enumerated(EnumType.STRING)
+	private StudioStatus status = StudioStatus.AGUARDANDO_VERIFICACAO;
+
 	@Column(name = "min_advance_hours")
 	private int minAdvanceHours = 2;
 
@@ -60,6 +67,11 @@ public class Studio {
 	public void setCity(String city) { this.city = city; }
 	public String getState() { return state; }
 	public void setState(String state) { this.state = state; }
+	public String getLogo() { return logo; }
+	public void setLogo(String logo) { this.logo = logo; }
+	public StudioStatus getStatus() { return status; }
+	public void setStatus(StudioStatus status) { this.status = status; }
+	public boolean isActive() { return status == StudioStatus.ATIVO && deletedAt == null; }
 	public int getMinAdvanceHours() { return minAdvanceHours; }
 	public void setMinAdvanceHours(int minAdvanceHours) { this.minAdvanceHours = minAdvanceHours; }
 	public Instant getDeletedAt() { return deletedAt; }

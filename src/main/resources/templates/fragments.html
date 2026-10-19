@@ -30,6 +30,12 @@
 	</div>
 </nav>
 <div th:fragment="msgs" class="container mt-3">
+	<div class="alert alert-warning" role="alert" th:if="${studio != null and studio.status.name() == 'AGUARDANDO_VERIFICACAO'}">
+		<form th:action="@{/verificar/reenviar}" method="post" class="d-flex flex-wrap align-items-center gap-2">
+			<span>Confirme seu e-mail para liberar sua página pública de agendamento.</span>
+			<button class="btn btn-sm btn-outline-dark" type="submit">Reenviar link</button>
+		</form>
+	</div>
 	<div class="alert alert-success" role="alert" th:if="${mensagem}" th:text="${mensagem}"></div>
 	<div class="alert alert-danger" role="alert" th:if="${erro}" th:text="${erro}"></div>
 </div>

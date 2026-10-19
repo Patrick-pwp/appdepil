@@ -3,6 +3,7 @@ package br.com.appdepil.controller;
 import br.com.appdepil.model.Studio;
 import br.com.appdepil.security.AppUserDetails;
 import br.com.appdepil.service.BusinessException;
+import br.com.appdepil.service.NotFoundException;
 import br.com.appdepil.service.StudioService;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
@@ -24,6 +25,14 @@ public class GlobalAdvice {
 	@ModelAttribute("studio")
 	public Studio studio(@AuthenticationPrincipal AppUserDetails me) {
 		return me == null ? null : studios.get(me.getStudioId());
+	}
+
+	@ExceptionHandler(NotFoundException.class)
+	public ModelAndView notFound(NotFoundException e) {
+		ModelAndView mv = new ModelAndView("erro");
+		mv.setStatus(HttpStatus.NOT_FOUND);
+		mv.addObject("mensagem", e.getMessage());
+		return mv;
 	}
 
 	@ExceptionHandler(BusinessException.class)

@@ -6,7 +6,7 @@ CREATE TABLE users (
     phone VARCHAR(20),
     role VARCHAR(20) NOT NULL,
     timezone VARCHAR(60) NOT NULL,
-    created_at TIMESTAMP NOT NULL,
+    created_at DATETIME(6) NOT NULL,
     CONSTRAINT uk_users_email UNIQUE (email)
 );
 
@@ -20,7 +20,7 @@ CREATE TABLE studios (
     city VARCHAR(80),
     state VARCHAR(2),
     min_advance_hours INT NOT NULL,
-    deleted_at TIMESTAMP NULL,
+    deleted_at DATETIME(6) NULL,
     CONSTRAINT uk_studios_slug UNIQUE (slug),
     CONSTRAINT fk_studios_user FOREIGN KEY (user_id) REFERENCES users (id)
 );
@@ -56,17 +56,17 @@ CREATE TABLE appointments (
     professional_id BIGINT NOT NULL,
     client_id BIGINT NOT NULL,
     procedure_id BIGINT NOT NULL,
-    starts_at TIMESTAMP NOT NULL,
-    ends_at TIMESTAMP NOT NULL,
+    starts_at DATETIME(6) NOT NULL,
+    ends_at DATETIME(6) NOT NULL,
     status VARCHAR(20) NOT NULL,
     source VARCHAR(20) NOT NULL,
     is_paid BOOLEAN NOT NULL,
-    paid_at TIMESTAMP NULL,
+    paid_at DATETIME(6) NULL,
     price_cents BIGINT NOT NULL,
     cost_cents BIGINT NOT NULL,
     duration_minutes INT NOT NULL,
     notes VARCHAR(1000),
-    confirmed_at TIMESTAMP NULL,
+    confirmed_at DATETIME(6) NULL,
     canceled_reason VARCHAR(255),
     CONSTRAINT ck_appointments_status CHECK (status IN ('PENDENTE','AGENDADO','REALIZADO','CANCELADO','FALTOU')),
     CONSTRAINT fk_appointments_studio FOREIGN KEY (studio_id) REFERENCES studios (id),
@@ -92,8 +92,8 @@ CREATE TABLE business_hours (
 CREATE TABLE schedule_blocks (
     id BIGINT AUTO_INCREMENT PRIMARY KEY,
     studio_id BIGINT NOT NULL,
-    starts_at TIMESTAMP NOT NULL,
-    ends_at TIMESTAMP NOT NULL,
+    starts_at DATETIME(6) NOT NULL,
+    ends_at DATETIME(6) NOT NULL,
     reason VARCHAR(190),
     CONSTRAINT fk_schedule_blocks_studio FOREIGN KEY (studio_id) REFERENCES studios (id)
 );

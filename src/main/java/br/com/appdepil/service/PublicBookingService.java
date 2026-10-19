@@ -35,6 +35,9 @@ public class PublicBookingService {
 	@Transactional
 	public Appointment request(Studio studio, Long procedureId, LocalDate date, LocalTime time, String name,
 			String rawPhone, String ip) {
+		if (!studio.isActive()) {
+			throw new NotFoundException("Página não encontrada.");
+		}
 		if (!limiter.tryAcquire("pub-ip:" + ip, 10, Duration.ofHours(1))) {
 			throw new BusinessException("Muitas tentativas. Tente novamente mais tarde.");
 		}

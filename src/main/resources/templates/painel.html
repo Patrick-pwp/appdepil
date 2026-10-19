@@ -24,7 +24,8 @@
 			<span th:replace="~{fragments :: status(${a.status})}"></span>
 		</a>
 	</div>
-	<p class="mt-4">Seu link público: <a th:href="@{/{s}(s=${studio.slug})}" th:text="'/' + ${studio.slug}"></a></p>
+	<p class="mt-4" th:if="${studio.active}">Seu link público: <a th:href="@{/{s}(s=${studio.slug})}" th:text="'/' + ${studio.slug}"></a></p>
+	<p class="mt-4 text-muted" th:unless="${studio.active}">Seu link público (<code th:text="'/' + ${studio.slug}"></code>) será liberado após a confirmação do e-mail.</p>
 </main>
 <th:block th:replace="~{fragments :: scripts}"></th:block>
 </body>

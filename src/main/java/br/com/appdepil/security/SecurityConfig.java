@@ -21,6 +21,7 @@ public class SecurityConfig {
 				// painel: só profissional logada
 				.requestMatchers("/painel/**", "/agenda/**", "/clientes/**", "/procedimentos/**", "/config/**")
 				.hasRole("PROFISSIONAL")
+				.requestMatchers("/verificar/reenviar").hasRole("PROFISSIONAL")
 				// público: login, cadastro, ativos e a página /{slug}
 				.anyRequest().permitAll())
 				.formLogin(f -> f.loginPage("/entrar").loginProcessingUrl("/entrar").usernameParameter("email")

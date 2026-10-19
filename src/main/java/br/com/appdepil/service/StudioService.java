@@ -29,16 +29,18 @@ public class StudioService {
 	private final BusinessHourRepository hours;
 	private final ScheduleBlockRepository blocks;
 	private final PasswordEncoder encoder;
+	private final VerificationService verification;
 	private final String defaultTimezone;
 
 	public StudioService(UserRepository users, StudioRepository studios, BusinessHourRepository hours,
-			ScheduleBlockRepository blocks, PasswordEncoder encoder,
+			ScheduleBlockRepository blocks, PasswordEncoder encoder, VerificationService verification,
 			@Value("${appdepil.default-timezone}") String defaultTimezone) {
 		this.users = users;
 		this.studios = studios;
 		this.hours = hours;
 		this.blocks = blocks;
 		this.encoder = encoder;
+		this.verification = verification;
 		this.defaultTimezone = defaultTimezone;
 	}
 
@@ -86,6 +88,7 @@ public class StudioService {
 			}
 			hours.save(h);
 		}
+		verification.sendVerification(user);
 		return studio;
 	}
 
@@ -97,7 +100,9 @@ public class StudioService {
 
 	@Transactional(readOnly = true)
 	public Studio getBySlug(String slug) {
-		return studios.findBySlugAndDeletedAtIsNull(slug).orElseThrow(() -> new BusinessException("Página não encontrada."));
+		// RF-04: só contas com e-mail verificado (e não suspensas) têm página pública
+		return studios.findBySlugAndDeletedAtIsNull(slug).filter(Studio::isActive)
+				.orElseThrow(() -> new NotFoundException("Página não encontrada."));
 	}
 
 	@Transactional
